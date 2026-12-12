@@ -1,5 +1,6 @@
 """Compose an episode's video from its rendered frames, kept simple: the wide camera, a small close-up while the robot
-works, ONE short caption line saying what step this is, and a brief picture of each tool when it is 3D-printed.
+works, a short caption saying what step this is, and a brief picture of each tool when it is 3D-printed. A line too
+wide for its room (left of the close-up while it shows, else the frame) wraps onto more lines, stacked upward.
 
   python -m robodiy_sim.compose_video <episode_dir> <out.mp4> [--kind oracle|pilot] [--model-label "..."]
 
@@ -62,6 +63,18 @@ def pill(d, x, y, text, f=font, pad=(22, 12)):
     d.text((x + pad[0], y + pad[1] - 2), text, font=f, fill=(255, 255, 255))
 
 
+def wrap(d, text, maxw, f=font):
+    """The text as lines no wider than maxw (words kept whole)."""
+    rows, cur = [], ""
+    for word in str(text).split():
+        t = (cur + " " + word).strip()
+        if cur and d.textlength(t, font=f) > maxw:
+            rows.append(cur); cur = word
+        else:
+            cur = t
+    return rows + [cur] if cur else rows or [""]
+
+
 def render_inset(ev):
     """The printer's render of a printed tool, as a small card with one line under it."""
     p = Path(ev.get("render") or "")
@@ -89,13 +102,17 @@ for f0, ev in prints.items():
 def frame(i, line=None):
     m = meta[i]
     im = Image.open(EP / "frames" / f"main_{i:05d}.jpg").convert("RGB")
-    if m.get("show_pip") and (EP / "frames" / f"pip_{i:05d}.jpg").exists():
+    pip_on = bool(m.get("show_pip")) and (EP / "frames" / f"pip_{i:05d}.jpg").exists()
+    if pip_on:
         pip = Image.open(EP / "frames" / f"pip_{i:05d}.jpg").convert("RGB").resize((560, 315), Image.LANCZOS)
         x0, y0 = W - 560 - 32, H - 315 - 32
         ImageDraw.Draw(im).rectangle((x0 - 2, y0 - 2, x0 + 561, y0 + 316), fill=(240, 240, 240))
         im.paste(pip, (x0, y0))
     ov = Image.new("RGBA", im.size, (0, 0, 0, 0)); d = ImageDraw.Draw(ov)
-    pill(d, 32, H - 32 - font.size - 24, line or m["line"])
+    right = (W - 560 - 32 - 2 - 16) if pip_on else (W - 32)      # the pills' right edge: clear of the close-up
+    y = H - 32 - font.size - 24
+    for row in reversed(wrap(d, line or m["line"], right - 32 - 2 * 22)):
+        pill(d, 32, y, row); y -= font.size + 24 + 8
     if i in INSETS:
         ov.alpha_composite(INSETS[i], (W - INSETS[i].size[0] - 32, 32))
     return Image.alpha_composite(im.convert("RGBA"), ov).convert("RGB")
