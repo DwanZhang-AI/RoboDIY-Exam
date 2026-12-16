@@ -1,0 +1,65 @@
+{
+ "task": "robodiy-exam/secure-the-wheelchair-cable-adjuster-standard",
+ "ok": true,
+ "platform": "0.4.0",
+ "protocol": "robodiy/0.2",
+ "public_seed": 11,
+ "started": "2026-12-15T11:58:21",
+ "finished": "2026-12-15T12:06:23",
+ "machine": {
+  "gpu": "NVIDIA GeForce RTX 3090, 580.95.05",
+  "cpu": "AMD EPYC 7502 32-Core Processor",
+  "cpus": "30",
+  "os": "Linux-6.8.0-59-generic-x86_64-with-glibc2.35",
+  "harbor": "0.28.0"
+ },
+ "checks": {
+  "lint": {
+   "ok": true
+  },
+  "reference solution (privileged): succeeds twice, same final state": {
+   "ok": true
+  },
+  "nothing done (Harbor nop, standard): fails": {
+   "ok": true
+  },
+  "stages of verify.py = [metadata] stages": {
+   "ok": true
+  },
+  "control stock_only.py (privileged): fails": {
+   "ok": true
+  }
+ },
+ "lint": [],
+ "trials": [
+  {
+   "label": "oracle1",
+   "check": "reference solution (privileged): succeeds twice, same final state",
+   "reward": 1.0,
+   "stage_progress": 1.0,
+   "trial_minutes": 2.3
+  },
+  {
+   "label": "oracle2",
+   "check": "reference solution (privileged): succeeds twice, same final state",
+   "reward": 1.0,
+   "stage_progress": 1.0,
+   "trial_minutes": 2.2
+  },
+  {
+   "label": "nop",
+   "check": "nothing done (Harbor nop, standard): fails",
+   "reward": 0.0,
+   "stage_progress": 0.0,
+   "trial_minutes": 1.1
+  },
+  {
+   "label": "stock_only",
+   "check": "control stock_only.py (privileged): fails",
+   "reward": 0.0,
+   "stage_progress": 0.0,
+   "trial_minutes": 2.0
+  }
+ ],
+ "private_digest": "761433893630dde58411225cdbfee500d9882a804af74ecc26dc596016586b6d"
+}
