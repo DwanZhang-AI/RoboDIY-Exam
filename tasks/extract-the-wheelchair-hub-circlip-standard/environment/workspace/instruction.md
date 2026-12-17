@@ -8,9 +8,9 @@ Everything you do happens in the scene that is graded: there are no resets.
 
 Remove the internal retaining ring from the wheelchair hub and leave it flat in the collection tray.
 
-An open ring sits inside the recessed bore. Each end has a small through hole. The fixture position, orientation, groove height and ring radius vary between scenes. Ring flexural stiffness and friction must be inferred through contact. Positions refer to the world frame with Z pointing up.
+An open ring sits inside the recessed bore. Each end has a small through hole. The fixture shifts and turns between scenes. The collection tray has two possible positions. Locate the tray and the ring ends. The ring orientation, groove height and radius vary. The setting is not reported, even with privileged observations. Use vision or touch to establish it. Heights are measured along world Z.
 
-Clear the top of the bore with every link centre more than 0.45 mm above the lip. Keep every hinge within 0.06 rad of rest and contact loads on the ring below 80 N. Finish with each link centre within 29 mm on both tray axes and less than 6 mm above the bench. Release every part and keep the final conditions for at least 1 second. Every tracked body must move below 3 mm/s and rotate below 0.2 rad/s. No hand or tool contact above 0.001 N or active attachment may remain during this interval.
+Clear the top of the bore with every link centre more than 0.45 mm above the lip. Keep every hinge within 0.06 rad of rest and contact loads on the ring below 80 N. Finish with each link centre within 29 mm on both local tray axes and less than 6 mm above the bench. Release every part and keep the final conditions for at least 1 second. Every tracked body must move below 3 mm/s and rotate below 0.2 rad/s. No hand or tool contact above 0.001 N or active attachment may remain during this interval.
 
 ## How you control the robot
 

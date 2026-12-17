@@ -11,9 +11,9 @@ ROOT = S.ROOT
 Z = TABLE_Z = 0.8
 TOOL_NAMES = {"T00": "stock fingers"}
 Q0 = [0, -0.45, 0, -2.25, 0, 1.85, 0.785, 0.03, 0.03]
-MAIN_CAM = ((1.05, 0.65, 1.43), (0.46, -0.06, 0.85), 35)
-PIP_OFF = (0.14, -0.12, 0.08)
-PIP_FOCAL = 45
+MAIN_CAM = ((1.29, 0.73, 1.63), (0.32, -0.05, 1.12), 24)
+PIP_OFF = (0.16, -0.19, 0.11)
+PIP_FOCAL = 32
 FAST_CONTACTS = True
 IK_SMOOTH = True
 
@@ -23,7 +23,11 @@ def workspace(spec):
 
 
 def CAMERAS(spec):
-    return {"overview": MAIN_CAM, "detail": ((0.53, -0.31, 1.11), (0.46, -0.07, 0.83), 43)}
+    return {
+        "overview": MAIN_CAM,
+        "detail": ((0.49, -0.34, TABLE_Z + 0.39), (0.42, -0.08, TABLE_Z + 0.08), 47),
+        "overhead": ((0.46, 0.015, TABLE_Z + 0.68), (0.46, 0, TABLE_Z), 27),
+    }
 
 
 def add_lights(A, spec):
@@ -66,18 +70,21 @@ def extra_state(env):
 
 
 def pip_focus(env):
-    return np.array(env.part_state(MAIN)["pos"]) + [0, 0, 0.01]
+    if env.tool == "T00" and env.tcp()[2] < TABLE_Z + 0.065:
+        return env.tcp()
+    return np.array(env.part_state(MAIN)["pos"]) + [0, 0, 0.018]
 
 
 def privileged_observation(env):
     s = env.spec
     fixtures = {
         "source_xy": s["source_xy"],
-        "destination_xy": s["destination_xy"],
+        "fixture_yaw": s["fixture_yaw"],
         "worktop_z": TABLE_Z,
         "tray_half": s["tray_half"],
     }
     objects = {n: env.part_state(n) for n in PARTS}
+    fixtures["dock_sites"] = s["dock_sites"]
     fixtures.update(s["dimensions"])
     return {"objects": objects, "fixtures": fixtures}
 
@@ -156,6 +163,15 @@ def bench(stage, spec):
     shape(stage, ROOT + "/Ground", [0, 0, -0.025], [8, 8, 0.05], m)
     x, y = spec["destination_xy"]
     hx, hy = spec["tray_half"]
+    # An integral mounting lug locates the receiver on the indexing rail.
+    shape(
+        stage,
+        ROOT + "/DockLug",
+        [x, y - hy - 0.012, TABLE_Z + 0.009],
+        [0.026, 0.021, 0.018],
+        m,
+        color=(0.10, 0.31, 0.34),
+    )
     for i, (pos, size) in enumerate(
         [
             ([x - hx, y, TABLE_Z + 0.003], [0.004, 2 * hy, 0.006]),
@@ -291,13 +307,10 @@ SEALABLE = dict.fromkeys(PARTS, False)
 
 def make_spec(seed, variant=None):
     rng = np.random.default_rng(seed)
-    xy = np.array([0.42, -0.08]) + rng.uniform(-0.002, 0.002, 2)
-    dest = [0.16, 0.025]
+    xy = np.array([0.42, -0.08]) + rng.uniform(-0.026, 0.026, 2)
     s = dict(
         seed=int(seed),
         source_xy=xy.tolist(),
-        destination_xy=(xy + dest).tolist(),
-        destination_local=dest,
         worktop_z=Z,
         robot_base=[0, 0, Z + 0.012],
         clear_top_z=Z + 0.25,
@@ -310,8 +323,14 @@ def make_spec(seed, variant=None):
     )
     s.update(heel_k=float(rng.uniform(0.08, 0.12)))
     s["dimensions"] = dict(sole_size=[0.092, 0.05, 0.006], heel_span=0.048, block_radii=[0.036, 0.02, 0.016])
-    s["hidden"] = ["heel_k"]
     s["mechanism_joints"] = [ROOT + "/Joints/" + n for n in ["heel_flex"]]
+    s["fixture_yaw"] = math.radians(float(rng.uniform(-10, 10)))
+    s["hidden"] = ["tray_index", "heel_k"]
+    s["tray_index"] = int(rng.integers(2))
+    sites = [[0.16, 0.025 + sign * 0.048] for sign in (-1, 1)]
+    s["dock_sites"] = [world_xy(s, p) for p in sites]
+    s["destination_local"] = sites[s["tray_index"]]
+    s["destination_xy"] = s["dock_sites"][s["tray_index"]]
     return s
 
 
@@ -329,6 +348,10 @@ def build(stage, s):
     a.geom("heel", [0, 0, 0.018], [0.003, 0.048, 0.036])
     a.geom("heel", [-0.004, 0, 0.033], [0.01, 0.048, 0.004])
     a.joint("heel_flex", "shell", "heel", [0.044, 0, 0.095], limits=(-0.55, 0.55), k=s["heel_k"], d=0.004)
+    # A centre-line cantilever supports the last between the two side walls.
+    a.geom(None, [-0.116, 0, 0.084], [0.018, 0.022, 0.168])
+    a.geom(None, [-0.062, 0, 0.162], [0.120, 0.014, 0.012])
+    a.geom(None, [-0.012, 0, 0.140], [0.014, 0.012, 0.032])
     a.geom(None, [-0.003, 0, 0.109], [0.036, 0.02, 0.016], "ellipsoid")
     for x in (-0.032, 0.032):
         a.geom(None, [x, 0, 0.117], [0.008, 0.032, 0.008])
@@ -350,7 +373,99 @@ def build(stage, s):
 DECLARED_JOINTS = [ROOT + "/Joints/"]
 
 
+def world_xy(s, offset):
+    """Convert drawing coordinates on the fixture to the robot's world axes."""
+    a = s["fixture_yaw"]
+    c, t = math.cos(a), math.sin(a)
+    x, y = s["source_xy"]
+    u, v = offset
+    return [x + c * u - t * v, y + t * u + c * v]
+
+
+def orient_fixture(stage, s):
+    """Rotate each free root and each world attachment once, before reset."""
+    angle = math.degrees(s["fixture_yaw"])
+    rotation = Gf.Rotation(Gf.Vec3d(0, 0, 1), angle)
+    pivot = Gf.Vec3d(*s["source_xy"], 0)
+    turn = Gf.Matrix4d(1).SetRotate(rotation)
+    turn.SetTranslateOnly(pivot - rotation.TransformDir(pivot))
+    # The bench, station and robot stay fixed. Local child frames rotate with their bodies.
+    for prim in stage.GetPrimAtPath(ROOT).GetChildren():
+        name = prim.GetName()
+        if name in ("Ground", "Bench", "BenchCollider", "Looks", "Joints"):
+            continue
+        if prim.HasAPI(UsdPhysics.RigidBodyAPI):
+            tr = prim.GetAttribute("xformOp:translate")
+            tr.Set(turn.Transform(tr.Get()))
+            UsdGeom.Xformable(prim).AddOrientOp().Set(Gf.Quatf(rotation.GetQuat()))
+        elif name == "Fixtures" or prim.IsA(UsdGeom.Gprim):
+            # Static meshes may already have their own local rotation and scale.
+            if name == "Fixtures":
+                UsdGeom.Xform.Define(stage, prim.GetPath())
+            xf = UsdGeom.Xformable(prim)
+            ops = xf.GetOrderedXformOps()
+            op = xf.AddTransformOp(opSuffix="fixture")
+            op.Set(turn)
+            xf.SetXformOpOrder([op, *ops])
+
+
+def clinic(A):
+    """Visual-only equipment repair room, outside the working envelope."""
+    enamel = A.mat("ClinicEnamel", (0.71, 0.79, 0.79))
+    teal = A.mat("ClinicTeal", (0.048, 0.30, 0.33))
+    steel = A.mat("BrushedHandles", (0.33, 0.42, 0.46))
+    blue = A.mat("SterilePack", (0.18, 0.54, 0.74))
+
+    def box(name, xyz, size, mat):
+        A.box("/World/Clinic/" + name, xyz, size, mat, 0.003)
+
+    box("Floor", (0, 0, -0.005), (6, 6, 0.012), steel)
+    for index, side in enumerate((-1, 1)):
+        box(f"Wall{index}", (0, side * 2, 1.55), (5, 0.05, 3.1), enamel)
+        box(f"Rail{index}", (0, side * 1.96, 1.16), (5, 0.03, 0.12), teal)
+        box(f"End{index}", (side * 2.45, 0, 1.55), (0.05, 4, 3.1), enamel)
+        for leg in (-1, 1):
+            box(
+                f"Leg{index}_{leg+1}",
+                (0.34 + leg * 0.51, side * 0.40, (TABLE_Z - 0.04) / 2),
+                (0.065, 0.065, TABLE_Z - 0.04),
+                steel,
+            )
+    for i in range(5):
+        x = (i - 2) * 0.54
+        box(f"Cabinet{i}", (x, -1.67, 0.45), (0.53, 0.53, 0.9), teal)
+        for j in range(3):
+            h = 0.20 + j * 0.27
+            box(f"Drawer{i}_{j}", (x, -1.39, h), (0.51, 0.024, 0.25), enamel)
+            box(f"Handle{i}_{j}", (x, -1.36, h + 0.05), (0.18, 0.032, 0.017), steel)
+        box(f"Bin{i}", (x, -1.65, 1.02), (0.38, 0.31, 0.16), blue if i % 2 else teal)
+        box(f"Label{i}", (x, -1.49, 1.03), (0.16, 0.012, 0.06), enamel)
+    box("Counter", (0, -1.65, 0.92), (2.76, 0.62, 0.04), steel)
+    box("Top", (0, 0, 3.10), (5, 4, 0.04), enamel)
+
+
+def trim(A, s):
+    """Non-colliding details parented to the corresponding parts."""
+    silver = A.mat("SatinSteel", (0.65, 0.72, 0.76))
+    teal = A.mat("MedicalBlue", (0.03, 0.34, 0.46))
+    for k in range(7):
+        A.box(
+            ROOT + f"/shell/Tread{k}",
+            (-0.034 + 0.011 * k, 0, -0.00305),
+            (0.006, 0.040, 0.0001),
+            teal,
+            0.00004,
+        )
+    A.box(ROOT + "/heel/Grip", (0.00155, 0, 0.019), (0.00015, 0.032, 0.014), silver, 0.00006)
+
+
 def build_scene(A, spec, backdrop=True):
-    build(A.stage, spec)
+    local = dict(spec)
+    local["destination_xy"] = (np.array(spec["source_xy"]) + spec["destination_local"]).tolist()
+    build(A.stage, local)
+    trim(A, local)
+    orient_fixture(A.stage, spec)
     S.add_station(A, spec, cabinet=True)
+    if backdrop:
+        clinic(A)
     return {"seed": spec["seed"]}

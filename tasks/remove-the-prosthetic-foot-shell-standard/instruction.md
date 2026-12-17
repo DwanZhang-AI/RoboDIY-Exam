@@ -8,7 +8,7 @@ Everything you do happens in the scene that is graded: there are no resets.
 
 Slide the prosthetic foot shell off the fitting block and leave it sole down in the tray.
 
-The toe and flexible heel wrap around a raised fitting block. The tray is on the heel side. The fixture position varies between scenes. Heel bending stiffness must be inferred through contact. Positions refer to the world frame with Z pointing up.
+The toe and flexible heel wrap around a raised fitting block. The tray is on the heel side. The fixture shifts and turns between scenes. The tray has two possible mounting positions. Identify the fitted tray. The fitting block is supported from the toe side. The setting is not reported, even with privileged observations. Use vision or touch to establish it. Heights are measured along world Z.
 
 Move the sole centre over 55 mm horizontally from its original position with the sole centre below 45 mm above the bench. Keep heel bend below 0.5 rad throughout. Finish within 12 mm horizontally of tray centre, sole centre below 16 mm above the bench and upright cosine above 0.94. Release every part and keep the final conditions for at least 1 second. Every tracked body must move below 10 mm/s and rotate below 0.1 rad/s. No hand or tool contact above 0.001 N or active attachment may remain during this interval.
 

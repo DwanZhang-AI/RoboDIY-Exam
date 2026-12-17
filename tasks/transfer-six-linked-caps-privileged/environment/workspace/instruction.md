@@ -8,9 +8,9 @@ Everything you do happens in the scene that is graded: there are no resets.
 
 Move the entire flexible strip of six caps into the empty row of sockets.
 
-The row is held down by paired catches. Three thin central webs join the caps between the two thicker end webs. Each cap has a corresponding empty socket across the bench. The fixture position and cap sizes vary between scenes. Catch stiffness and web stiffness must be inferred through contact. Positions refer to the world frame with Z pointing up.
+The row is held down by paired catches. Three thin central webs join the caps between the two thicker end webs. Each cap has a corresponding empty socket across the bench. The fixture shifts and turns between scenes. The receiving row can occupy either of two positions. Locate the sockets and match the order of all six caps. Cap sizes also vary. The setting is not reported, even with privileged observations. Use vision or touch to establish it. Heights are measured along world Z.
 
-Lift all six caps clear of the catches together, above 23 mm from the bench. Keep each web bend below 24 degrees throughout. Each cap centre must finish within 5 mm horizontally of its own socket centre and between 7 and 10 mm above the bench. Release every part and keep the final conditions for at least 1 second. Every tracked body must move below 10 mm/s and rotate below 0.1 rad/s. No hand or tool contact above 0.001 N or active attachment may remain during this interval.
+Lift all six caps clear of the catches together, above 23 mm from the bench. Keep each web bend below 24 degrees throughout. Each cap centre must finish less than 5 mm horizontally from its own socket centre and strictly between 7 and 10 mm above the bench. Release every part and keep the final conditions for at least 1 second. Every tracked body must move below 10 mm/s and rotate below 0.1 rad/s. No hand or tool contact above 0.001 N or active attachment may remain during this interval.
 
 ## How you control the robot
 

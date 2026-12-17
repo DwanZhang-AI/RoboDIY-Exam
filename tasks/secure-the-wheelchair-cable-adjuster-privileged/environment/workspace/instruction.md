@@ -8,9 +8,9 @@ Everything you do happens in the scene that is graded: there are no resets.
 
 Tighten the upper jam nut without changing the wheelchair cable adjustment.
 
-A smaller nut sits above a hexagonal adjuster barrel and spring washer. A sliding holder with an offset release handle sits behind the barrel. The fixture position varies between scenes. Barrel and thread drag must be inferred through contact. Positions refer to the world frame with Z pointing up.
+A smaller nut sits above a hexagonal adjuster barrel and spring washer. A sliding holder with an offset release handle sits behind the barrel. The fixture shifts and turns between scenes. The return handle can be on either side of the slide. Locate it and leave the holder clear of the barrel. The setting is not reported, even with privileged observations. Use vision or touch to establish it. Heights are measured along world Z.
 
-Turn the upper nut counterclockwise as seen from above by more than 0.72 rad relative to the barrel. Keep barrel rotation below 5 degrees throughout and thread advance error below 0.03 mm. Finish with washer compression above 0.10 mm under reverse load. Release every part and keep the final conditions for at least 1 second. Every tracked body must move below 10 mm/s and rotate below 0.1 rad/s. No hand or tool contact above 0.001 N or active attachment may remain during this interval.
+Turn the upper nut counterclockwise as seen from above by more than 0.72 rad relative to the barrel. Keep barrel rotation below 5 degrees throughout and thread advance error below 0.03 mm. Finish with washer compression above 0.10 mm under reverse load. Finish with the holder centre more than 24 mm horizontally from the barrel centre. Release every part and keep the final conditions for at least 1 second. Every tracked body must move below 10 mm/s and rotate below 0.1 rad/s. No hand or tool contact above 0.001 N or active attachment may remain during this interval.
 
 ## How you control the robot
 

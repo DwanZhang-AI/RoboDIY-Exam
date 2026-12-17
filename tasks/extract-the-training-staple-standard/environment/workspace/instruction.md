@@ -8,9 +8,9 @@ Everything you do happens in the scene that is graded: there are no resets.
 
 Remove the staple from the practice pad and deposit it in the collection tray without lifting the pads.
 
-The wire passes around two spring-backed blocks. Both feet curl inward under the blocks. The fixture position varies between scenes. Wire bending resistance must be inferred through contact. Positions refer to the world frame with Z pointing up.
+The wire passes around two spring-backed blocks. Both feet curl inward under the blocks. The fixture shifts and turns between scenes. The collection tray can sit in either of two positions. Locate the tray and identify the forward axis from the pad to the tray mounts. The setting is not reported, even with privileged observations. Use vision or touch to establish it. Heights are measured along world Z.
 
-Lift the mean segment height above 65 mm from the bench. Keep each pad displacement below 3 mm throughout. Finish with the mean segment position within 14 mm horizontally of tray centre. All six segment origins must be more than 50 mm beyond the starting centre toward the tray along positive X. Release every part and keep the final conditions for at least 1 second. Every tracked body must move below 10 mm/s and rotate below 0.1 rad/s. No hand or tool contact above 0.001 N or active attachment may remain during this interval.
+Lift the mean segment height above 65 mm from the bench. Keep each pad displacement below 3 mm throughout. Finish with the mean segment position within 14 mm horizontally of tray centre. All six segment origins must be more than 50 mm beyond the starting centre along the fixture’s forward axis (toward the midpoint of the two tray positions). Release every part and keep the final conditions for at least 1 second. Every tracked body must move below 10 mm/s and rotate below 0.1 rad/s. No hand or tool contact above 0.001 N or active attachment may remain during this interval.
 
 ## How you control the robot
 

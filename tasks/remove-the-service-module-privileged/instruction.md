@@ -8,7 +8,7 @@ Everything you do happens in the scene that is graded: there are no resets.
 
 Free the wheelchair service module and place it upright in the receiving tray without overloading the stops.
 
-The two ends of the module have different latch recesses. Each latch pad has a raised grip along its top edge. Side ribs flank the middle of the housing. The fixture position, spacing and deeper end vary between scenes. Latch spring stiffness must be inferred through contact. Positions refer to the world frame with Z pointing up.
+The two ends of the module have different latch recesses. Each latch pad has a raised grip along its top edge. Side ribs flank the middle of the housing. The fixture shifts and turns between scenes. One end has shorter latch travel. Its backing feet rise higher than the recessed feet at the opposite end. The end assignment and latch spacing vary. The setting is not reported, even with privileged observations. Use vision or touch to establish it. Heights are measured along world Z.
 
 Raise the module centre above 38 mm from the bench. Keep each tab contact load against the housing below 8 N. Finish less than 10 mm horizontally from tray centre, within 1.8 mm of 5 mm above the bench, with upright cosine above 0.985. Release every part and keep the final conditions for at least 1 second. Every tracked body must move below 10 mm/s and rotate below 0.1 rad/s. No hand or tool contact above 0.001 N or active attachment may remain during this interval.
 

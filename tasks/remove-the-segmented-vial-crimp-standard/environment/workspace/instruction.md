@@ -8,7 +8,7 @@ Everything you do happens in the scene that is graded: there are no resets.
 
 Remove the entire crimped aluminium closure and place it in the tray with the skirt attached.
 
-The vial is fixed upright. A short post stands at the centre of the receiving tray. The edge of the closure curls under the neck all the way around. The fixture position varies between scenes. Skirt bending resistance must be inferred through contact. Positions refer to the world frame with Z pointing up.
+The vial is fixed upright. A short post stands at the centre of the receiving tray. The edge of the closure curls under the neck all the way around. The fixture shifts and turns between scenes. The tray with its short post can be mounted at either of two sites. Find the actual post before lowering the cap. The setting is not reported, even with privileged observations. Use vision or touch to establish it. Heights are measured along world Z.
 
 Lift the cap centre above 85 mm from the bench. Keep all twelve tabs connected. Finish less than 12 mm horizontally from tray centre with the cap centre below 25 mm above the bench. Release every part and keep the final conditions for at least 1 second. Every tracked body must move below 10 mm/s and rotate below 0.1 rad/s. No hand or tool contact above 0.001 N or active attachment may remain during this interval.
 

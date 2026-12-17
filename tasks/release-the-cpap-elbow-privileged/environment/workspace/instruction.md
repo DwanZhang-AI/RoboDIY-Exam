@@ -8,7 +8,7 @@ Everything you do happens in the scene that is graded: there are no resets.
 
 Remove the breathing circuit elbow from its retaining socket and leave it in the tray.
 
-Two opposing tabs sit beneath retaining bridges. A side outlet projects over one edge of the elbow. The fixture position varies between scenes. Independent return spring stiffness must be inferred through contact. Positions refer to the world frame with Z pointing up.
+Two opposing tabs sit beneath retaining bridges. A side outlet projects over one edge of the elbow. The fixture shifts and turns between scenes. The outlet can point to either side of the socket. Check its direction before removing the elbow. The setting is not reported, even with privileged observations. Use vision or touch to establish it. Heights are measured along world Z.
 
 Lift the elbow base above 35 mm from the bench. Finish less than 15 mm horizontally from tray centre with the base between −1 and 35 mm relative to the bench. Release every part and keep the final conditions for at least 1 second. Every tracked body must move below 10 mm/s and rotate below 0.1 rad/s. No hand or tool contact above 0.001 N or active attachment may remain during this interval.
 

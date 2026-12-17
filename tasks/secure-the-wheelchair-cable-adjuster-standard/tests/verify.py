@@ -11,7 +11,6 @@ TOL = dict(hold_s=1.0, linear_m_s=0.01, angular_rad_s=0.1)
 def measure(row, home, s):
     parts = row["parts"]
     z = s["worktop_z"]
-    dest = np.array(s["destination_xy"])
 
     def pos(n):
         return np.array(parts[n]["pos"])
@@ -26,7 +25,11 @@ def measure(row, home, s):
     advance = pos("jam_nut")[2] - home["jam_nut"]["pos"][2]
     return (
         turn > 0.72,
-        dict(tight=turn > 0.72, preloaded=compression > 0.0001),
+        dict(
+            tight=turn > 0.72,
+            preloaded=compression > 0.0001,
+            holder_clear=np.linalg.norm(pos("holder")[:2] - pos("barrel")[:2]) > 0.024,
+        ),
         dict(
             setting_kept=abs(math.remainder(barrel - yaw(home["barrel"]["quat_wxyz"]), 2 * math.pi))
             < math.radians(5),
@@ -50,17 +53,25 @@ def grade(rows, s, audit):
         and all((j["declared"] and j["kind"] != "suction" for j in joints))
         and ({j["path"] for j in joints} == set(s.get("mechanism_joints", [])))
     )
-    init = [r for r in rows if r["phase"] == "settle"]
-    valid = (
-        bool(init)
-        and rows[: len(init)] == init
-        and (rows[-1]["phase"] == "post_finish_hold")
-        and any((r["phase"] == "program" for r in rows))
-        and all((0 < b["t"] - a["t"] < 0.036 for a, b in zip(rows, rows[1:])))
-    )
-    if not valid:
-        raise ValueError("missing settle, program, hold or continuous trace")
-    origin = init[-1]["parts"]
+    # Isaac logs every eighth physics step at 240 Hz, rounded to five decimals.
+    # A print pauses simulation time. A tool exchange advances it in tool_service.
+    # Harbor's no-op has no middle samples at all.
+    phases = [row["phase"] for row in rows]
+    if (
+        len(rows) < 90
+        or phases[:30] != ["settle"] * 30
+        or phases[-60:] != ["post_finish_hold"] * 60
+        or not set(phases[30:-60]) <= {"program", "tool_service"}
+    ):
+        raise ValueError("expected 1 s settle, optional actions and 2 s final hold")
+    for frame, row in enumerate(rows, 1):
+        delta = row["t"] - (rows[frame - 2]["t"] if frame > 1 else 0.0)
+        if not math.isclose(delta, 1 / 30, abs_tol=0.000011, rel_tol=0):
+            raise ValueError(f"missing or mistimed sample at frame {frame}")
+        for contact in row["contacts"].values():
+            if not math.isfinite(contact["F"]) or contact["F"] < 0:
+                raise ValueError("invalid contact force")
+    origin = rows[29]["parts"]
     stage1 = stage2 = since = None
     safety = {}
     for row in rows:
@@ -70,6 +81,10 @@ def grade(rows, s, audit):
         for v in row["parts"].values():
             if (
                 not np.isfinite(v["pos"] + v["quat_wxyz"] + v["linvel"] + v["angvel"]).all()
+                or any(
+                    len(v[k]) != size
+                    for k, size in (("pos", 3), ("quat_wxyz", 4), ("linvel", 3), ("angvel", 3))
+                )
                 or abs(np.linalg.norm(v["quat_wxyz"]) - 1) > 0.01
             ):
                 raise ValueError("invalid pose or velocity")
@@ -107,7 +122,7 @@ def grade(rows, s, audit):
     stable = 0.0 if since is None else t - since
     flags = dict(
         physics_integrity=physics,
-        complete_trace=valid,
+        complete_trace=True,
         first_stage=stage1 is not None,
         **goal,
         **safety,
@@ -135,7 +150,7 @@ def verify(record_dir):
             json.loads((d / "scene_spec.json").read_text()),
             json.loads((d / "audit.json").read_text()),
         )
-    except (OSError, ValueError, IndexError, TypeError, KeyError, ArithmeticError) as exc:
+    except (OSError, AttributeError, ValueError, IndexError, TypeError, KeyError, ArithmeticError) as exc:
         return dict(
             success=False,
             predicates={"complete_trace": {"ok": False, "reason": str(exc)}},

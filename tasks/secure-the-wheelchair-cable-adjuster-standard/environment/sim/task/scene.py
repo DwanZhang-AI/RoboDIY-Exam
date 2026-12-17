@@ -11,9 +11,9 @@ ROOT = S.ROOT
 Z = TABLE_Z = 0.8
 TOOL_NAMES = {"T00": "stock fingers"}
 Q0 = [0, -0.45, 0, -2.25, 0, 1.85, 0.785, 0.03, 0.03]
-MAIN_CAM = ((1.05, 0.65, 1.43), (0.46, -0.06, 0.85), 35)
-PIP_OFF = (0.14, -0.12, 0.08)
-PIP_FOCAL = 45
+MAIN_CAM = ((0.89, -1.11, 1.59), (0.26, -0.09, 1.19), 26)
+PIP_OFF = (-0.068, -0.097, 0.073)
+PIP_FOCAL = 42
 FAST_CONTACTS = True
 IK_SMOOTH = True
 
@@ -23,7 +23,11 @@ def workspace(spec):
 
 
 def CAMERAS(spec):
-    return {"overview": MAIN_CAM, "detail": ((0.53, -0.31, 1.11), (0.46, -0.07, 0.83), 43)}
+    return {
+        "overview": MAIN_CAM,
+        "detail": ((0.49, -0.34, TABLE_Z + 0.39), (0.42, -0.08, TABLE_Z + 0.02), 47),
+        "overhead": ((0.46, 0.015, TABLE_Z + 0.68), (0.46, 0, TABLE_Z), 27),
+    }
 
 
 def add_lights(A, spec):
@@ -66,16 +70,17 @@ def extra_state(env):
 
 
 def pip_focus(env):
-    return np.array(env.part_state(MAIN)["pos"]) + [0, 0, 0.01]
+    if env.tool == "T00" and env.tcp()[2] < TABLE_Z + 0.065:
+        return env.tcp()
+    return np.mean([env.part_state(k)["pos"] for k in ("holder", "jam_nut")], axis=0) + [0, 0, 0.004]
 
 
 def privileged_observation(env):
     s = env.spec
     fixtures = {
         "source_xy": s["source_xy"],
-        "destination_xy": s["destination_xy"],
+        "fixture_yaw": s["fixture_yaw"],
         "worktop_z": TABLE_Z,
-        "tray_half": s["tray_half"],
     }
     objects = {n: env.part_state(n) for n in PARTS}
     fixtures.update(s["dimensions"])
@@ -242,19 +247,17 @@ def make_spec(seed, variant=None):
     kind = "locknut"
     task = TASK_ID
     rng = np.random.default_rng(seed)
-    xy = (np.array([0.42, -0.08]) + rng.uniform(-0.003, 0.003, 2)).tolist()
+    xy = (np.array([0.42, -0.08]) + rng.uniform(-0.026, 0.026, 2)).tolist()
     s = {
         "task": task,
         "kind": kind,
         "seed": seed,
         "units": "m",
         "source_xy": xy,
-        "destination_xy": [0.55, -0.06],
         "worktop_z": Z,
         "robot_base": [0, 0, Z + 0.012],
         "clear_top_z": Z + 0.25,
         "station": {"center_xy": [0.12, -0.6], "top_z": Z + 0.3, "opening": [0.25, 0.15], "depth": 0.27},
-        "tray_half": [0.025, 0.025],
         "friction": 0.35,
         "part_names": NAMES[kind],
         "main_part": "jam_nut",
@@ -262,16 +265,17 @@ def make_spec(seed, variant=None):
         "barrel_drag_Nm": float(rng.uniform(0.008, 0.016)),
         "thread_drag_Nm": float(rng.uniform(0.028, 0.048)),
         "pitch_m_rad": 0.0004,
-        "public": {"source_xy": xy, "destination_xy": [0.55, -0.06]},
         "model_scope": "Wheelchair cable-adjuster training proxy, ideal native screw and bearing constraints; force-limited drag approximates static joint friction. Not manufacturer CAD.",
     }
-    s["hidden"] = ["barrel_drag_Nm", "thread_drag_Nm"]
     s["dimensions"] = dict(
         upper_flats=0.0132, lower_flats=0.018, pitch_m_rad=s["pitch_m_rad"], guide_travel=0.036
     )
     s["mechanism_joints"] = [
         ROOT + "/Joints/" + n for n in ["base_mount", "setting", "advance", "thread_turn", "washer", "guide"]
     ]
+    s["fixture_yaw"] = math.radians(float(rng.uniform(-12, 12)))
+    s["hidden"] = ["handle_side", "barrel_drag_Nm", "thread_drag_Nm"]
+    s["handle_side"] = int(rng.choice([-1, 1]))
     return s
 
 
@@ -385,8 +389,8 @@ def build(stage, s):
         a.geom("holder", [side * 0.01045, 0, 0], [0.0025, 0.024, 0.004])
     a.geom("holder", [0, -0.013, 0], [0.0234, 0.004, 0.004])
     a.geom("holder", [0, -0.014, 0.008], [0.024, 0.004, 0.016])
-    a.geom("holder", [0.018, -0.014, 0], [0.026, 0.004, 0.004])
-    a.geom("holder", [0.028, -0.014, 0.008], [0.006, 0.004, 0.016])
+    a.geom("holder", [s["handle_side"] * 0.018, -0.014, 0], [0.026, 0.004, 0.004])
+    a.geom("holder", [s["handle_side"] * 0.028, -0.014, 0.008], [0.006, 0.004, 0.016])
     a.joint(
         "guide", "base", "holder", [0, -0.036, 0.018], axis=(0, 1, 0), limits=(0, 0.036), linear=True, d=8.0
     )
@@ -398,7 +402,116 @@ def build(stage, s):
 DECLARED_JOINTS = [ROOT + "/Joints/"]
 
 
+def world_xy(s, offset):
+    """Convert drawing coordinates on the fixture to the robot's world axes."""
+    a = s["fixture_yaw"]
+    c, t = math.cos(a), math.sin(a)
+    x, y = s["source_xy"]
+    u, v = offset
+    return [x + c * u - t * v, y + t * u + c * v]
+
+
+def orient_fixture(stage, s):
+    """Rotate each free root and each world attachment once, before reset."""
+    angle = math.degrees(s["fixture_yaw"])
+    rotation = Gf.Rotation(Gf.Vec3d(0, 0, 1), angle)
+    pivot = Gf.Vec3d(*s["source_xy"], 0)
+    turn = Gf.Matrix4d(1).SetRotate(rotation)
+    turn.SetTranslateOnly(pivot - rotation.TransformDir(pivot))
+    # The bench, station and robot stay fixed. Local child frames rotate with their bodies.
+    for prim in stage.GetPrimAtPath(ROOT).GetChildren():
+        name = prim.GetName()
+        if name in ("Ground", "Bench", "BenchCollider", "Looks", "Joints"):
+            continue
+        if prim.HasAPI(UsdPhysics.RigidBodyAPI):
+            tr = prim.GetAttribute("xformOp:translate")
+            tr.Set(turn.Transform(tr.Get()))
+            UsdGeom.Xformable(prim).AddOrientOp().Set(Gf.Quatf(rotation.GetQuat()))
+        elif name == "Fixtures" or prim.IsA(UsdGeom.Gprim):
+            # Static meshes may already have their own local rotation and scale.
+            if name == "Fixtures":
+                UsdGeom.Xform.Define(stage, prim.GetPath())
+            xf = UsdGeom.Xformable(prim)
+            ops = xf.GetOrderedXformOps()
+            op = xf.AddTransformOp(opSuffix="fixture")
+            op.Set(turn)
+            xf.SetXformOpOrder([op, *ops])
+    for path in s.get("mechanism_joints", []):
+        joint = UsdPhysics.Joint.Get(stage, path)
+        if not joint.GetBody0Rel().GetTargets():
+            anchor = joint.GetLocalPos0Attr()
+            anchor.Set(Gf.Vec3f(turn.Transform(Gf.Vec3d(anchor.Get()))))
+            orientation = joint.GetLocalRot0Attr()
+            orientation.Set(Gf.Quatf(rotation.GetQuat()) * orientation.Get())
+
+
+def clinic(A):
+    """Visual-only equipment repair room, outside the working envelope."""
+    enamel = A.mat("ClinicEnamel", (0.71, 0.79, 0.79))
+    teal = A.mat("ClinicTeal", (0.048, 0.30, 0.33))
+    steel = A.mat("BrushedHandles", (0.33, 0.42, 0.46))
+    blue = A.mat("SterilePack", (0.18, 0.54, 0.74))
+
+    def box(name, xyz, size, mat):
+        A.box("/World/Clinic/" + name, xyz, size, mat, 0.003)
+
+    box("Floor", (0, 0, -0.005), (6, 6, 0.012), steel)
+    for index, side in enumerate((-1, 1)):
+        box(f"Wall{index}", (0, side * 2, 1.55), (5, 0.05, 3.1), enamel)
+        box(f"Rail{index}", (0, side * 1.96, 1.16), (5, 0.03, 0.12), teal)
+        box(f"End{index}", (side * 2.45, 0, 1.55), (0.05, 4, 3.1), enamel)
+        for leg in (-1, 1):
+            box(
+                f"Leg{index}_{leg+1}",
+                (0.34 + leg * 0.51, side * 0.40, (TABLE_Z - 0.04) / 2),
+                (0.065, 0.065, TABLE_Z - 0.04),
+                steel,
+            )
+    for i in range(5):
+        x = (i - 2) * 0.54
+        box(f"Cabinet{i}", (x, -1.67, 0.45), (0.53, 0.53, 0.9), teal)
+        for j in range(3):
+            h = 0.20 + j * 0.27
+            box(f"Drawer{i}_{j}", (x, -1.39, h), (0.51, 0.024, 0.25), enamel)
+            box(f"Handle{i}_{j}", (x, -1.36, h + 0.05), (0.18, 0.032, 0.017), steel)
+        box(f"Bin{i}", (x, -1.65, 1.02), (0.38, 0.31, 0.16), blue if i % 2 else teal)
+        box(f"Label{i}", (x, -1.49, 1.03), (0.16, 0.012, 0.06), enamel)
+    box("Counter", (0, -1.65, 0.92), (2.76, 0.62, 0.04), steel)
+    box("Top", (0, 0, 3.10), (5, 4, 0.04), enamel)
+
+
+def trim(A, s):
+    """Non-colliding details parented to the corresponding parts."""
+    silver = A.mat("SatinSteel", (0.65, 0.72, 0.76))
+    teal = A.mat("MedicalBlue", (0.03, 0.34, 0.46))
+
+    def band(path, pos, radius, width, tilt=0, yaw=0, mat=silver):
+        ring = UsdGeom.Cylinder.Define(A.stage, ROOT + "/" + path)
+        ring.CreateRadiusAttr(radius)
+        ring.CreateHeightAttr(width)
+        ring.AddTranslateOp().Set(Gf.Vec3d(*pos))
+        ring.AddRotateZOp().Set(float(yaw))
+        ring.AddRotateXOp().Set(float(tilt))
+        UsdShade.MaterialBindingAPI.Apply(ring.GetPrim()).Bind(mat)
+
+    band("jam_nut/Thread", (0, 0, 0.00265), 0.0038, 0.0002, mat=teal)
+    band("jam_nut/Bore", (0, 0, 0.00278), 0.0028, 0.0001)
+    for i in range(3):
+        A.box(
+            ROOT + f"/holder/Rib{i}",
+            (0.028 * s["handle_side"], -0.015 + i * 0.001, 0.0161),
+            (0.005, 0.0005, 0.0002),
+            teal,
+            0.00005,
+        )
+
+
 def build_scene(A, spec, backdrop=True):
-    build(A.stage, spec)
+    local = dict(spec)
+    build(A.stage, local)
+    trim(A, local)
+    orient_fixture(A.stage, spec)
     S.add_station(A, spec, cabinet=True)
+    if backdrop:
+        clinic(A)
     return {"seed": spec["seed"]}
