@@ -386,7 +386,8 @@ def build(stage, s):
     )
     a.body("holder", [0, -0.036, 0.018], 0.06)
     for side in (-1, 1):
-        a.geom("holder", [side * 0.01045, 0, 0], [0.0025, 0.024, 0.004])
+        # Three degrees of draft on each side gives the flats relief on withdrawal.
+        a.geom("holder", [side * 0.01075, 0, 0], [0.0025, 0.024, 0.004], yaw=-side * 3.0)
     a.geom("holder", [0, -0.013, 0], [0.0234, 0.004, 0.004])
     a.geom("holder", [0, -0.014, 0.008], [0.024, 0.004, 0.016])
     a.geom("holder", [s["handle_side"] * 0.018, -0.014, 0], [0.026, 0.004, 0.004])

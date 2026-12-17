@@ -107,6 +107,9 @@ def body(stage, path, pos, mass):
         "PhysxRigidBodyAPI",
         {
             "physxRigidBody:angularDamping": (Sdf.ValueTypeNames.Float, 2.0),
+            # Resolve initial overlap by at most 0.42 mm per physics step.
+            # This controls contact correction only, leaving free motion unbounded.
+            "physxRigidBody:maxDepenetrationVelocity": (Sdf.ValueTypeNames.Float, 0.1),
             "physxRigidBody:disableGravity": (Sdf.ValueTypeNames.Bool, False),
             "physxRigidBody:solverPositionIterationCount": (Sdf.ValueTypeNames.Int, 32),
             "physxRigidBody:solverVelocityIterationCount": (Sdf.ValueTypeNames.Int, 8),
@@ -371,8 +374,8 @@ def build(stage, s):
         "PhysxArticulationAPI",
         {
             "physxArticulation:enabledSelfCollisions": (Sdf.ValueTypeNames.Bool, True),
-            "physxArticulation:solverPositionIterationCount": (Sdf.ValueTypeNames.Int, 64),
-            "physxArticulation:solverVelocityIterationCount": (Sdf.ValueTypeNames.Int, 4),
+            "physxArticulation:solverPositionIterationCount": (Sdf.ValueTypeNames.Int, 128),
+            "physxArticulation:solverVelocityIterationCount": (Sdf.ValueTypeNames.Int, 32),
         },
     )
 

@@ -20,13 +20,13 @@ Test whether one grasp can release latches at unequal depths while limiting cont
 The closest comparison is [ribbon-cable-out-of-connector](../ribbon-cable-out-of-connector-standard/). Four catches must clear together. The short stops can be overloaded while the other end is still retained. The two ends swap roles independently of fixture heading.
 
 ## 4. Stock gripper control
-In the previous public-seed gate at revision `2c87b3d`, the original fingers scored zero. Both fingers contacted the central ribs at about 70 N each. The centre stayed at 5.0 mm above the bench instead of clearing 38 mm. The ribs block a central pinch from reaching both pairs of latches. These measurements predate the layout change. A fresh control run is required for this revision.
+On seed 11, the stock fingers closed on the central ribs at 70.13 and 70.06 N. The module centre stayed at 5.00 mm above the bench, below the 38 mm clearance requirement. A printed four-point fork with equal reach lifted the centre to 125.63 mm and delivered the module, but the tab-to-housing load peaked at 23.47 N against an 8 N limit. The reference reached 125.76 mm with a peak stop load of 2.58 N in both runs.
 
 ## 5. Tool structure
-Separate end contacts must deliver different travel without loading the short stops past the force limit. The wrong-tool control tests this requirement with a plausible competing design. Any permitted tool that meets the same predicates can succeed.
+Each jaw needs access to two separated latches. As the long-travel pair retracts, the short-travel pair can bottom out. A difference in pad reach compensates for the unequal travel. The offset must face the correct end of the module, which can change independently of its heading.
 
 ## 6. Reference solution
-The reference uses only the robot interface. It determines the unreported setting before manipulating the workpiece. Its program and controls stay in the private package.
+The private review package contains the reference program, tool designs and operating sequence.
 
 ## 7. Success predicates
 Raise the module centre above 38 mm from the bench. Keep each tab contact load against the housing below 8 N. Finish less than 10 mm horizontally from tray centre, within 1.8 mm of 5 mm above the bench, with upright cosine above 0.985. Release every part and keep the final conditions for at least 1 second. Every tracked body must move below 10 mm/s and rotate below 0.1 rad/s. No hand or tool contact above 0.001 N or active attachment may remain during this interval. The verifier checks body dynamics, gravity and declared joints. The recorder writes 30 samples per simulated second. A valid record includes 30 settling samples, optional action and tool-service samples, and 60 final samples. Doing nothing is scored on the physical conditions.
@@ -41,4 +41,4 @@ The source shifts by up to 26 mm along either horizontal axis. The fixture turns
 Procedural geometry with the platform robot and tool station. Task content is CC BY 4.0 and code is Apache 2.0.
 
 ## 11. Risks
-Distinguish a retained hook from an overloaded stop. The recorded force sums the contact impulses of each tab against the housing, including incidental contacts.
+A clean final pose can conceal a transient overload at release. Check the contact record for each tab against the housing throughout closure. The gripper-to-tab force and the load at the internal stop are measured at different interfaces. These simulated loads do not establish a material damage threshold.

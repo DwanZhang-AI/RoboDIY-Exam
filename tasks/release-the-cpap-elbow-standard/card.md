@@ -20,13 +20,13 @@ Test whether the robot can disengage two recessed latches and retain an asymmetr
 The closest comparison is [unplug-the-network-cable](../unplug-the-network-cable-standard/). Two latches must clear opposite bridges while an asymmetric outlet puts a moment on the elbow. A push that retracts a latch can still leave no purchase for lifting.
 
 ## 4. Stock gripper control
-In the previous public-seed gate at revision `2c87b3d`, the original fingers scored zero. The fingers hit the two bridges with peaks of 54.6 and 50.6 N. The elbow base stayed at 4.0 mm above the bench, well below the required 35 mm. These measurements predate the layout change. A fresh control run is required for this revision.
+On seed 11 the stock fingers hit the retaining bridges at 54.32 and 50.95 N. The elbow base stayed 4.00 mm above the bench, short of the 35 mm clearance requirement. Straight printed plungers also contacted the bridges and lifted the base by just 0.16 mm. Both reference runs raised it to 128.93 mm and returned it to 4.00 mm in the tray.
 
 ## 5. Tool structure
-Access to both buttons and resistance to the outlet's overturning moment must coexist in a narrow opening. The wrong-tool control tests this requirement with a plausible competing design. Any permitted tool that meets the same predicates can succeed.
+Both tips must reach below the bridges to retract the buttons. Offsetting the shafts leaves space for the outlet and lets the tool carry the elbow while the tabs clear the socket. The offset changes sides with the outlet. A version without a separate outlet support also worked during development, so the support itself is optional.
 
 ## 6. Reference solution
-The reference uses only the robot interface. It determines the unreported setting before manipulating the workpiece. Its program and controls stay in the private package.
+The private review package contains the reference program, tool designs and operating sequence.
 
 ## 7. Success predicates
 Lift the elbow base above 35 mm from the bench. Finish less than 15 mm horizontally from tray centre with the base between −1 and 35 mm relative to the bench. Release every part and keep the final conditions for at least 1 second. Every tracked body must move below 10 mm/s and rotate below 0.1 rad/s. No hand or tool contact above 0.001 N or active attachment may remain during this interval. The verifier checks body dynamics, gravity and declared joints. The recorder writes 30 samples per simulated second. A valid record includes 30 settling samples, optional action and tool-service samples, and 60 final samples. Doing nothing is scored on the physical conditions.
@@ -41,4 +41,4 @@ The source shifts by up to 26 mm along either horizontal axis. The fixture turns
 Procedural geometry with the platform robot and tool station. Task content is CC BY 4.0 and code is Apache 2.0.
 
 ## 11. Risks
-Inspect the side outlet for collisions during closure. The model has no hose tension, flow or seal test. Validate both outlet orientations.
+The straight plungers produced a brief 418 N peak against a rigid bridge in the public control. Review the approach and contact location before interpreting this as a physical load. The simulated elbow has no attached hose. This task tests mechanical removal and placement only.

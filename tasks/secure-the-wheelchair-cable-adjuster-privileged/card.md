@@ -20,13 +20,13 @@ Test whether the robot can apply torque to the upper nut while keeping the lower
 The closest comparison is [hold-bolt-and-tighten-nut](../hold-bolt-and-tighten-nut-standard/). One arm must isolate the setting from the tightening torque. The washer has to remain compressed under reverse load after all external support is removed.
 
 ## 4. Stock gripper control
-In the previous public-seed gate at revision `2c87b3d`, the original fingers scored zero. The pads drove the lower hexagon with the upper one. The barrel departed from its setting by up to 168.0 degrees. Relative nut rotation peaked at 0.163 rad against the required 0.72 rad. These measurements predate the layout change. A fresh control run is required for this revision.
+On public seed 11 the stock fingers gripped across the upper flats but also contacted the barrel at 58.14 N. The barrel turned 5.10° and exceeded the 5° limit. The controller unloaded the jaws at that point. Relative nut rotation reached only 0.220 rad against the required 0.72 rad. A socket with a 16.4 mm opening rotated around the 13.2 mm flats with less than 0.001 rad of relative nut travel. Both reference runs finished at 0.860 rad and 0.274 mm of washer compression. Peak barrel rotation was 3.03°.
 
 ## 5. Tool structure
-The upper flats need torque without coupling the adjacent lower flats. A separate sliding holder is available for reaction torque. The wrong-tool control tests this requirement with a plausible competing design. Any permitted tool that meets the same predicates can succeed.
+The wrench must transmit torque through the upper flats while leaving the lower barrel free of the drive surfaces. A separate reaction path can resist barrel motion. The handle side determines the withdrawal path for the support after tightening.
 
 ## 6. Reference solution
-The reference uses only the robot interface. It determines the unreported setting before manipulating the workpiece. Its program and controls stay in the private package.
+The private review package contains the reference program, tool designs and operating sequence.
 
 ## 7. Success predicates
 Turn the upper nut counterclockwise as seen from above by more than 0.72 rad relative to the barrel. Keep barrel rotation below 5 degrees throughout and thread advance error below 0.03 mm. Finish with washer compression above 0.10 mm under reverse load. Finish with the holder centre more than 24 mm horizontally from the barrel centre. Release every part and keep the final conditions for at least 1 second. Every tracked body must move below 10 mm/s and rotate below 0.1 rad/s. No hand or tool contact above 0.001 N or active attachment may remain during this interval. The verifier checks body dynamics, gravity and declared joints. The recorder writes 30 samples per simulated second. A valid record includes 30 settling samples, optional action and tool-service samples, and 60 final samples. Doing nothing is scored on the physical conditions.
@@ -41,4 +41,4 @@ The source shifts by up to 26 mm along either horizontal axis. The fixture turns
 Procedural geometry with the platform robot and tool station. Task content is CC BY 4.0 and code is Apache 2.0.
 
 ## 11. Risks
-Verify withdrawal on both handle sides. The previous stock run reached roughly 2858 N against the barrel. Inspect contact impulses and commanded travel on the revised bench before interpreting this control. The final 24 mm separation tests clearance only. The guide need not be used if another design preserves adjustment. The ideal coupled thread does not model cross-threading.
+Forcing the stock fingers to keep turning after the setting limit was lost produced a large contact impulse in development. On seed 38 the peak between the barrel and the holder fell from about 90 kN to 53.41 N when the controller unloaded the grip on detecting the violation. The setting still drifted by 6.50°. This is a simulator contact measurement. The coupled thread model omits cross-threading, and final holder clearance alone does not establish that the mechanism was used.

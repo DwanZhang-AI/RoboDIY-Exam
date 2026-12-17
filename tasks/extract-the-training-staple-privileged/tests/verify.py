@@ -77,6 +77,7 @@ def grade(rows, s, audit):
                     len(v[k]) != size
                     for k, size in (("pos", 3), ("quat_wxyz", 4), ("linvel", 3), ("angvel", 3))
                 )
+                or v["pos"][2] < -0.01
                 or abs(np.linalg.norm(v["quat_wxyz"]) - 1) > 0.01
             ):
                 raise ValueError("invalid pose or velocity")

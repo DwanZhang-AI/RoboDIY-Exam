@@ -3,7 +3,7 @@ artifacts = ["/app/output/", { source = "/data/record/", service = "sim" }]
 
 [task]
 name = "robodiy-exam/transfer-respiratory-y-connector-privileged"
-description = "Move the Y connector from its three supports to the matching empty cradle without tipping it. The round branches roll when pinched. The short pads interrupt access beneath the fork and the stem alone offers little resistance to tipping."
+description = "Move the Y connector from its three supports to the matching empty cradle without tipping it. The round branches roll when pinched. The short pads interrupt access beneath the fork and the stem lies in an open storage channel."
 keywords = ["robotics", "robodiy", "tool-design", "3d-printing", "franka", "isaac-sim"]
 
 [metadata]

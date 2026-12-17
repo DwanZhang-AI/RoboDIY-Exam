@@ -341,10 +341,15 @@ def build(stage, s):
     mount.CreateLocalPos1Attr(Gf.Vec3f(0))
     UsdPhysics.ArticulationRootAPI.Apply(mount.GetPrim())
     for i, sign in enumerate((-1, 1)):
+        # The practice cartridge has a longitudinal slot open at the exit.
+        a.geom("support", [sign * 0.017, 0, 0.0145], [0.005, 0.035, 0.032])
         n = f"skin{i}"
         p = [sign * 0.007, 0, 0.019]
         a.body(n, p, 0.02)
         a.geom(n, [0, 0, 0], [0.005, 0.028, 0.006])
+        # The two backstops register the staple at the start of the exercise.
+        # They travel with their respective spring slides and leave the front open.
+        a.geom(n, [-sign * 0.002, -0.00775, 0.0075], [0.009, 0.0125, 0.009])
         a.joint(n, "support", n, p, axis=(0, 0, 1), limits=(-0.002, 0.01), k=700, d=5.0, linear=True)
 
     # Solve the connected links in reduced coordinates while keeping the base free.

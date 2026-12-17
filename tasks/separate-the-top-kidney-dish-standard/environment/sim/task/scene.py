@@ -220,6 +220,17 @@ def author_stack(A, spec):
         A.box(f"{ROOT}/{name}", center, size, A.mat(name, color), 0.001)
         A.collider_box(f"{ROOT}/{name}Collider", center, size, support, offset=0.00015)
     A.collider_box(ROOT + "/Ground", (0, 0, -0.025), (8, 8, 0.05), support)
+    # A dispenser holds the stack between side cheeks with a central access
+    # slot on each side. The raised guides are static, independent of the dishes.
+    x, y = spec["stack_xy"]
+    guide = A.mat("Dispenser", (0.15, 0.35, 0.38))
+    for end in (-1, 1):
+        for side in (-1, 1):
+            name = f"{ROOT}/Guide{end+1}_{side+1}"
+            centre = (x + end * 0.0435, y + side * 0.043, TABLE_Z + 0.031)
+            size = (0.073, 0.010, 0.062)
+            A.box(name, centre, size, guide, 0.0006)
+            A.collider_box(name + "Collider", centre, size, support, offset=0.00015)
     for i, name in enumerate(NAMES):
         prim = author_dish(A.stage, PARTS[name], (*spec["stack_xy"], TABLE_Z + 0.0001 + i * PITCH))
         UsdPhysics.MassAPI(prim).GetMassAttr().Set(MASS * spec["mass_scale"])

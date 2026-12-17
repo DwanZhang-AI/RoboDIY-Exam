@@ -20,13 +20,13 @@ Test whether the robot can release a curled skirt around a fixed neck while reta
 The closest comparison is [uncap-the-crimped-vial](../uncap-the-crimped-vial-standard/). The existing task releases a breakable crimp and drops the cap into a beaker. Here twelve connected sections flex around a continuous bead. The whole skirt must arrive attached and settle around a post.
 
 ## 4. Stock gripper control
-In the previous public-seed gate at revision `2c87b3d`, the original fingers scored zero. The stock fingers met the cap and skirt but could not retain the undercut as the metal returned toward the neck. The centre peaked at 50.2 mm and settled back to 45.3 mm, below the 85 mm target. These measurements predate the layout change. A fresh control run is required for this revision.
+On public seed 11, the stock fingers lifted the cap centre from 45.3 to 50.1 mm above the bench. The skirt slipped back around the neck and the centre settled at 45.3 mm. The jaws can squeeze the cap, but their pads do not stay under the rolled edge as the tabs open. The cap never reached the 85 mm clearance threshold. A printed tool with a thicker lip also lost the cap, peaking at 50.0 mm. Both reference runs reached 155.4 mm and finished at 12.8 mm on the receiving post.
 
 ## 5. Tool structure
-The contact must enter a confined undercut, accommodate simultaneous skirt opening and retain the disk after snap-back. The wrong-tool control tests this requirement with a plausible competing design. Any permitted tool that meets the same predicates can succeed.
+The lower contact has to fit between the glass shoulder and the rolled edge. A thicker lip can bear more load but leaves less clearance for entering that gap. As the skirt springs back, the grip must keep the disk from sliding sideways until it reaches the tray.
 
 ## 6. Reference solution
-The reference uses only the robot interface. It determines the unreported setting before manipulating the workpiece. Its program and controls stay in the private package.
+The private review package contains the reference program, tool designs and operating sequence.
 
 ## 7. Success predicates
 Lift the cap centre above 85 mm from the bench. Keep all twelve tabs connected. Finish less than 12 mm horizontally from tray centre with the cap centre below 25 mm above the bench. Release every part and keep the final conditions for at least 1 second. Every tracked body must move below 10 mm/s and rotate below 0.1 rad/s. No hand or tool contact above 0.001 N or active attachment may remain during this interval. The verifier checks body dynamics, gravity and declared joints. The recorder writes 30 samples per simulated second. A valid record includes 30 settling samples, optional action and tool-service samples, and 60 final samples. Doing nothing is scored on the physical conditions.

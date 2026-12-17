@@ -20,13 +20,13 @@ Test how well the robot distributes load along a flexible strip when catches rel
 The closest comparison is [open-the-snap-cap-tube](../open-the-snap-cap-tube-standard/). Releasing one catch changes the load on its neighbours through five flexible webs. Success requires simultaneous clearance and correct seating at six distinct destinations.
 
 ## 4. Stock gripper control
-In the previous public-seed gate at revision `2c87b3d`, the original fingers scored zero. The fingers contacted the central caps and the nearby catches. The row cleared but the largest relative web angle reached 114.1 degrees, above the 24 degree limit. Cap heights at rest ranged from 8.5 to 23.5 mm. These measurements predate the layout change. A fresh control run is required for this revision.
+On public seed 11, the stock fingers lifted all six caps clear of the source. The unsupported ends rotated relative to the centre. The largest angle between neighbours reached 91.77°, well above the 24° limit, and the row missed the destination sockets. A shorter printed support managed to seat all six caps but bent one web to 26.78°. Both reference runs stayed within 14.94° and settled for 7.90 seconds after release.
 
 ## 5. Tool structure
-Distributed contact must limit differential lift along the row and permit the six plugs to enter their own sockets. The wrong-tool control tests this requirement with a plausible competing design. Any permitted tool that meets the same predicates can succeed.
+Support along the row limits the bending moment when the catches let go at different times. A retaining surface above the domes controls recoil. The supports must leave the outer rims free to clear the catches. On development seeds 21–40, the shorter support succeeded in 11 of 20 scenes. The reference succeeded in all 20, and the stock fingers in none. This comparison tests consistency across scenes. Several support geometries can work on a given row.
 
 ## 6. Reference solution
-The reference uses only the robot interface. It determines the unreported setting before manipulating the workpiece. Its program and controls stay in the private package.
+The private review package contains the reference program, tool designs and operating sequence.
 
 ## 7. Success predicates
 Lift all six caps clear of the catches together, above 23 mm from the bench. Keep each web bend below 24 degrees throughout. Each cap centre must finish less than 5 mm horizontally from its own socket centre and strictly between 7 and 10 mm above the bench. Release every part and keep the final conditions for at least 1 second. Every tracked body must move below 10 mm/s and rotate below 0.1 rad/s. No hand or tool contact above 0.001 N or active attachment may remain during this interval. The verifier checks body dynamics, gravity and declared joints. The recorder writes 30 samples per simulated second. A valid record includes 30 settling samples, optional action and tool-service samples, and 60 final samples. Doing nothing is scored on the physical conditions.
@@ -41,4 +41,4 @@ The source shifts by up to 26 mm along either horizontal axis. The fixture turns
 Procedural geometry with the platform robot and tool station. Task content is CC BY 4.0 and code is Apache 2.0.
 
 ## 11. Risks
-In the previous revision, 7 of 20 development scenes exceeded 100 N between a cap and the printed tool. The maximum was 1374.865 N at cap 0 during free transport. A 30 Hz log cannot identify a single responsible hull. The new geometry clears the initial plug contacts and changes solver velocity iterations. Compare substep forces and web angles before treating this as resolved.
+A previous reference produced transient contact loads up to 1,375 N. After correcting the initial plug clearance and increasing solver iterations, a 160.79 N cap-to-tool peak remained on seed 40 at 59.50 s during lift, near the outside rim of cap 5. With the two outer ledges removed and the upper rail retained, that seed peaked at 2.03 N. The contact log identifies the bodies and contact location, not the exact convex hull. These measurements are simulator diagnostics and do not predict material failure. The largest recorded cap-to-tool contact peak across the 20 revised reference runs was 2.78 N.

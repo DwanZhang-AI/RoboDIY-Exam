@@ -260,6 +260,11 @@ def build(stage, s):
     a.rod("payload", [0, -0.028, 0], [0, 0.002, 0], 0.006)
     for sign in (-1, 1):
         a.rod("payload", [0, 0, 0], [sign * 0.03, 0.03, 0], 0.005)
+    # The keyed storage insert keeps the stem in its own open channel.
+    # The connector can lift vertically with 2.5 mm clearance on each side.
+    for side in (-1, 1):
+        a.geom(None, [side * 0.011, -0.0225, 0.016], [0.005, 0.033, 0.032])
+    a.geom(None, [0, -0.0415, 0.016], [0.027, 0.005, 0.032])
     for x, y in [(0, 0), (dx, dy)]:
         a.geom(None, [x, y - 0.016, 0.004], [0.016, 0.032, 0.008])
         for off in (-0.018, 0.018):

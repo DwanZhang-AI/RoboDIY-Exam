@@ -9,7 +9,7 @@
 | Author | DwanZhang |
 
 ## 1. Scenario
-One stem and two branches rest on three separate pads. The second cradle is inside a low rectangular rim. The stem has a 6 mm radius and each branch a 5 mm radius. The stem support is 16 mm wide. Three rigidly connected capsule colliders form one free body. The receiving cradle can occupy either of two mounting positions. Locate the fitted cradle by sight or touch. The cell is on a repair bench in a clinical equipment workshop. The background cabinets and room are visual only.
+The stem sits in an open storage channel 17 mm wide with 32 mm high sides. Both branches project beyond the channel. One stem and two branches rest on three separate pads. The second cradle is inside a low rectangular rim. The stem has a 6 mm radius and each branch a 5 mm radius. The stem support is 16 mm wide. Three rigidly connected capsule colliders form one free body. The receiving cradle can occupy either of two mounting positions. Locate the fitted cradle by sight or touch. The cell is on a repair bench in a clinical equipment workshop. The background cabinets and room are visual only.
 
 ## 2. Goal sentence
 Move the Y connector from its three supports to the matching empty cradle without tipping it.
@@ -20,13 +20,13 @@ Test whether the robot can keep a branched connector level while lifting it from
 The closest comparison is [petri-dish-lid-off](../petri-dish-lid-off-standard/). The load has three round branches on separated supports. A balanced lift must resist rolling around the stem even after all contact with the source is lost.
 
 ## 4. Stock gripper control
-In the previous public-seed gate at revision `2c87b3d`, the original fingers scored zero. The pads touched both the payload and the fixed supports. The centre rose just 0.02 mm from rest and finished 6.1 mm above the bench. A pinch near the stem gives little moment arm to oppose rolling. These measurements predate the layout change. A fresh control run is required for this revision.
+On seed 11, the stock fingers approached the stem from the sides, a grasp that had worked on an open bench. The 12 mm stem now sits in a 17 mm channel, leaving 2.5 mm per side. The fingers contacted the channel walls before reaching the stem. The connector rose less than 0.1 mm against a 50 mm requirement. The printed stem gripper hit the same obstruction. Both reference runs lifted the connector 139.0 mm and seated it in the other cradle.
 
 ## 5. Tool structure
-Support on both sides of the junction must resist roll while clearing the narrow gaps between the pads. The wrong-tool control tests this requirement with a plausible competing design. Any permitted tool that meets the same predicates can succeed.
+The branches protrude beyond the channel. Spaced contacts on the two branches resist roll and share the load. They must also leave room for the support pads when the connector is lowered into the cradle.
 
 ## 6. Reference solution
-The reference uses only the robot interface. It determines the unreported setting before manipulating the workpiece. Its program and controls stay in the private package.
+The private review package contains the reference program, tool designs and operating sequence.
 
 ## 7. Success predicates
 Lift the centre more than 50 mm from rest. Once more than 12 mm above rest, keep tilt below 20 degrees. Finish within 6 mm horizontally of the cradle centre, less than 2 mm from the initial height and with upright cosine above 0.985. Release every part and keep the final conditions for at least 1 second. Every tracked body must move below 10 mm/s and rotate below 0.1 rad/s. No hand or tool contact above 0.001 N or active attachment may remain during this interval. The verifier checks body dynamics, gravity and declared joints. The recorder writes 30 samples per simulated second. A valid record includes 30 settling samples, optional action and tool-service samples, and 60 final samples. Doing nothing is scored on the physical conditions.
@@ -41,4 +41,4 @@ The source shifts by up to 26 mm along either horizontal axis. The fixture turns
 Procedural geometry with the platform robot and tool station. Task content is CC BY 4.0 and code is Apache 2.0.
 
 ## 11. Risks
-Check that the stem stays level through the first lift. The centre and tilt limits do not measure seal integrity or lumen damage.
+A separate stock grasp on one exposed branch carried the connector to the cradle on seeds 11, 21 and 31. All three runs exceeded the 20° tilt limit while the connector was in transit. A final image alone would miss this violation. The simulation tests handling and placement and cannot establish seal integrity or lumen damage.

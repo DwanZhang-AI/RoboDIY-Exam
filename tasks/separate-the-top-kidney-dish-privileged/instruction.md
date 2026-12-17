@@ -8,7 +8,7 @@ Everything you do happens in the scene that is graded: there are no resets.
 
 Move just the top dish of the nested stack to the empty stand.
 
-Three kidney-shaped dishes nest on the bench. A raised teal stand is beside them. The fixture shifts and turns between scenes. The raised stand can be mounted in either of two positions. Locate its actual surface before placing the dish. The setting is not reported, even with privileged observations. Use vision or touch to establish it. Heights are measured along world Z.
+Three kidney-shaped dishes nest on the bench. A raised teal stand is beside them. The stack sits in a dispenser. Two tall guides flank each long side of the stack. A narrow slot separates the guides on each side. The fixture shifts and turns between scenes. The raised stand can be mounted in either of two positions. Locate its actual surface before placing the dish. The setting is not reported, even with privileged observations. Use vision or touch to establish it. Heights are measured along world Z.
 
 Keep each lower dish within 10 mm of its initial horizontal position and at most 5 mm above its initial height throughout. Lift the top so its base is over 30 mm above the middle base. Finish with the top supported only by the stand, within 12 mm horizontally of its centre and 2.5 mm vertically of its surface. Release every part and keep the final conditions for at least 1 second. Every tracked body must move below 5 mm/s and rotate below 0.15 rad/s. No hand or tool contact above 0.001 N or active attachment may remain during this interval.
 

@@ -8,7 +8,7 @@ Everything you do happens in the scene that is graded: there are no resets.
 
 Move the Y connector from its three supports to the matching empty cradle without tipping it.
 
-One stem and two branches rest on three separate pads. The second cradle is inside a low rectangular rim. The fixture shifts and turns between scenes. The receiving cradle can occupy either of two mounting positions. Locate the fitted cradle by sight or touch. The setting is not reported, even with privileged observations. Use vision or touch to establish it. Heights are measured along world Z.
+One stem and two branches rest on three separate pads. The second cradle is inside a low rectangular rim. The stem sits in a narrow channel with raised sides. Both branches project beyond the channel. The fixture shifts and turns between scenes. The receiving cradle can occupy either of two mounting positions. Locate the fitted cradle by sight or touch. The setting is not reported, even with privileged observations. Use vision or touch to establish it. Heights are measured along world Z.
 
 Lift the centre more than 50 mm from rest. Once more than 12 mm above rest, keep tilt below 20 degrees. Finish within 6 mm horizontally of the cradle centre, less than 2 mm from the initial height and with upright cosine above 0.985. Release every part and keep the final conditions for at least 1 second. Every tracked body must move below 10 mm/s and rotate below 0.1 rad/s. No hand or tool contact above 0.001 N or active attachment may remain during this interval.
 
